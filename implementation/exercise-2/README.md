@@ -42,7 +42,7 @@ Frontend verification run with:
 
 ## Contract Test Cases
 
-The Web3 contract tests cover:
+The Web3 contract test cases for this exercise cover the required on-chain scenarios plus the resale flow that differentiates the ticketing model:
 
 1. Successful admin event creation
 2. Rejected event creation by a non-admin user
@@ -54,7 +54,7 @@ The Web3 contract tests cover:
 
 ## Backend Integration Test Cases
 
-The Web2 backend tests cover:
+The Web2 backend integration test cases cover the equivalent centralised flows so the two versions can be compared directly:
 
 1. Seeded users and events are returned correctly
 2. Non-admin event creation is rejected
@@ -63,17 +63,21 @@ The Web2 backend tests cover:
 
 ## Main Design Choices
 
+I modelled Exercise 2 as the same ticketing application implemented in two trust models. The Web2 version keeps mutable business logic in a centralised backend with persistent storage, while the Web3 version moves ownership and transfer rules on-chain so that the contract, rather than the backend, becomes the source of trust.
+
 ### Web2 Version
 
+- In the Web2 version, users, events, and ticket ownership stay off-chain in SQLite because a centralised backend can update and query that data cheaply and simply.
 - Persistent storage is handled in SQLite through Bun's `bun:sqlite` API
 - The backend owns all business logic: user roles, event creation, ticket ownership, and resale state
 - The frontend talks to the backend with normal HTTP requests and can switch users without wallet auth
 
 ### Web3 Version
 
+- In the Web3 version, event offerings, ticket ownership, transfers, and resale listings are on-chain because these are exactly the trust-sensitive actions the smart contract should enforce.
 - Event definitions, ticket ownership, transfers, listings, and resale state are all on-chain
 - The contract is custom instead of ERC-721 to keep the model small and explainable for the assignment
-- Wallet signatures replace centralized backend trust for purchases and transfers
+- Wallet signatures replace centralised backend trust for purchases and transfers
 
 ### Shared Frontend
 
@@ -92,6 +96,7 @@ The Web2 backend tests cover:
 
 ### Off-chain
 
+- Off-chain logic includes the frontend state, routing, wallet/session UX, and the entire Web2 backend implementation, because these parts do not need decentralised consensus.
 - Wallet/session UI
 - Backend API state for the Web2 version
 - User selection in Web2 mode
